@@ -102,6 +102,73 @@ return [
 ];
 ```
 
+## Request and Response:
+
+### Request:
+
+framework's Devamirul\PhpMicro\core\Foundation\Application\Request class provides an object-oriented way to interact with the current HTTP request being handled by your application as well as retrieve the input that were submitted with the request.
+
+#### Accessing The Request:
+
+You have 2 ways to access the session.
+
+1. You can get requests through the facade.
+
+```php
+use Devamirul\PhpMicro\core\Foundation\Application\Facade\Facades\Request;
+
+Request::input();
+```
+
+2. You can get requests through the request helper function.
+
+```php
+request()->all();
+```
+**You get the following methods from the Request class.**
+
+```php
+request()->input();
+
+request()->input('name', 'default');
+
+request()->only('name', 'email');
+
+request()->path();
+
+request()->query();
+
+request()->query('name');
+
+request()->method();
+
+request()->all();
+```
+
+Also you will get methods.
+
+`isGet()` `isPost()` `isPut()` `isPatch()` `isDelete()`
+
+
+### Response:
+
+All routes and controllers should return a response to be sent back to the user's browser. The most basic response is returning a string from a route or controller.
+
+#### Accessing The Response:
+
+You can get some response helper function, you can do method chaining.
+
+```php
+redirect('/link');
+
+redirect('/link')->withData();
+
+back();
+
+back()->withError();
+```
+
+
 ## Routes:
 `routes/web.php`: It is a simple and fast and lightweight route, inspired by Laravel route. You can do almost everything in this route as in Laravel route.
 
@@ -286,7 +353,7 @@ return layout('main')->status(200)->view('welcome');
 
 ## Models:
 // TODO: cli
-Models are used to get and store data in your application. They know nothing about how this data will be presented in the views. Models extend the core\Model class and use PDO to access the database (by Medoo). They're stored in the App/Models folder.
+Models are used to get and store data in your application. They know nothing about how this data will be presented in the views. Models extend the `src\core\Foundation\Model` class and use PDO to access the database (by [Medoo](https://medoo.in)). They're stored in the `app/Models` folder.
 
 ```php
 namespace App\Models;
@@ -308,9 +375,10 @@ protected $table = 'editors'
 
 Almost every modern web application interacts with a database. micro framework makes interacting with databases extremely simple across a variety of supported databases using SQL.
 
-"Medoo" is handling all queries with SQL-92 standard. You should keep in mind the quotation marks in the query, or use prepared statements to prevent SQL injection as possible.
+[Medoo](https://medoo.in) is handling all queries with SQL-92 standard. You should keep in mind the quotation marks in the query, or use prepared statements to prevent SQL injection as possible.
 
-Internally it uses a **PHP** database package called **medoo**.// TODO: link
+Internally it uses a **PHP** database package called [Medoo](https://medoo.in).
+
 
 The configuration for database services is located in your application's `config/database`.php configuration file. In this file, you may define all of your database connections, as well as specify which connection should be used by default.
 
@@ -341,7 +409,7 @@ return [
 
 ### DB instance:
 
-**DB::db()** actually returns a **Medoo** singleton instance behind the scenes.
+**DB::db()** actually returns a [Medoo](https://medoo.in) singleton instance behind the scenes.
 
 ```php
 DB::db();
@@ -371,7 +439,7 @@ $user->select([
 ])->getData();
 ```
 #### Table Joining:
-SQL JOIN clause can combine rows between two tables. Medoo provides a simple syntax for the JOIN clause.
+SQL JOIN clause can combine rows between two tables. [Medoo](https://medoo.in) provides a simple syntax for the JOIN clause.
 
 [>] ==> LEFT JOIN
 [<] ==> RIGHT JOIN
@@ -450,13 +518,13 @@ if ($user->error()) {
 	echo "Error happened!";
 };
 ```
-<em>**See the "medoo" documentation for details.**</em>
+<em>**See the [Medoo](https://medoo.in) documentation for details.**</em>
 
-**You can invoke all methods of "medoo" from the model.**
+**You can invoke all methods of [Medoo](https://medoo.in) from the model.**
 
 **However, 2 things should be noted.**
 
-1. You cannot use the table names shown in the "sql query " in the "medoo" documentation, because the framework will magically choose the table names based on the model. So model name and table name should be same.
+1. You cannot use the table names shown in the "sql query " in the [Medoo](https://medoo.in) documentation, because the framework will magically choose the table names based on the model. So model name and table name should be same.
 
 **In meddo documention**
 ```php
@@ -512,7 +580,7 @@ print_r($user);
 DB::db()->query("SELECT email FROM account")->fetchAll();
 ```
 
-The query() also supports prepared statements. Medoo will auto-detect the data type for input parameters.
+The query() also supports prepared statements. [Medoo](https://medoo.in) will auto-detect the data type for input parameters.
 
 ```php
 DB::db()->query(
@@ -523,7 +591,7 @@ DB::db()->query(
 )->fetchAll();
 ```
 
-Medoo is based on the PDO object. You can access the PDO object directly via using $database->pdo, so that you can use all PDO methods if you needed, like prepare, transaction, rollBack, or more.
+[Medoo](https://medoo.in) is based on the PDO object. You can access the PDO object directly via using $database->pdo, so that you can use all PDO methods if you needed, like prepare, transaction, rollBack, or more.
 
 #### Transaction:
 
@@ -563,8 +631,188 @@ DB::db()->create("account", [
 ```
 
 
+## Guards:
+
+`config/auth.php`: The framework offers you a "guard" system for multiple authentication. You can use multiple guards there if you want.
+
+```php
+return [
+    /**
+     * Set Default authentication guards.
+     */
+    'defaults' => 'web',
+
+    /**
+     * Define multiple guards.
+     */
+    'guards'   => [
+        'web'    => [
+            'provider' => 'users',
+            'model' => App\Models\Users::class,
+        ],
+
+        'editor' => [
+            'provider' => 'editors',
+            'model' => App\Models\Editors::class,
+        ],
+    ],
+];
+```
+
+## Mail:
+Almost every modern web application provides mailing system . The framework helps you send mails very easily. It is very simple, below we will see its example.
+
+Framework's email services may be configured via your application's 'config/mail.php' configuration file.
+
+```php
+return [
+    /**
+     * Mailer Configurations.
+     */
+    'smtp'    => [
+        'host'         => env('MAIL_HOST', 'sandbox.smtp.mailtrap.io'),
+        'port'         => env('MAIL_PORT', 587),
+        'username'     => env('MAIL_USERNAME', ''),
+        'password'     => env('MAIL_PASSWORD', ''),
+    ],
+
+    /**
+     * Global "From" Address.
+     */
+    'from' => [
+        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'name' => env('MAIL_FROM_NAME', 'PhpMicroFramework'),
+    ],
+];
+```
+
+Get mailer instance:
+```php
+use Devamirul\PhpMicro\core\Foundation\Application\Mail\Mail;
+
+Mail::mailer();
+```
+
+Send mail example:
+
+```php
+// Default address from config file.
+$mailConfig = config('mail', 'from');
+
+// Send mail.
+Mail::mailer()
+        ->setFrom($mailConfig['name'], $mailConfig['address'])
+        ->addTo('User', 'user@mail.com')
+        ->setSubject('Welcome')
+        ->setBody('Dear <strong>User</strong>, Thank you for registering')
+        ->send();
+```
+
+
+## Events:
+
+Almost every modern web application provides event listener system. Micro framework's events provide a simple observer pattern implementation, allowing you to listen for various events that occur within your application And you can trigger events when needed.
+
+#### Accessing The Request:
+
+You can get events through the event helper function.
+
+```php
+event();
+```
+
+Example:
+
+```php
+public function boot(): void {
+
+    event()->listen('welcome', function(){
+        return 'welcome message';
+    });
+
+}
+
+Router::get('/welcome', function(){
+    return event()->trigger('welcome');
+});
+```
+
+## Sessions:
+Since HTTP driven applications are stateless, sessions provide a way to store information about the user across multiple requests that can be accessed from subsequent requests.
+
+**The session can basically be divided into 2 parts.**
+
+1. Session
+
+2. FlushSession
+
+### Session:
+
+
+#### Accessing The Session:
+
+You can store any type of data here. You have 2 ways to access the session.
+
+1. You can get session through the facade.
+
+```php
+use Devamirul\PhpMicro\core\Foundation\Application\Facade\Facades\Session;
+
+Session::set('example', 'example session string');
+```
+
+2. You can get session through the session helper function.
+
+```php
+session()->get('example');
+```
+
+Example:
+
+```php
+// Return bool.
+session()->has('example');
+Session::has('example');
+
+// Destroy session data by key.
+session()->delete('example');
+Session::delete('example');
+```
+
+### FlushSession:
+Sometimes you may wish to store items in the session for the next request. You may do so using the `flushMessage()` method. Data stored in the session using this method will be available immediately and during the subsequent HTTP request. After the subsequent HTTP request, the flashed data will be deleted. Flash data is primarily useful for short-lived status messages:
+
+#### Accessing The FlushSession:
+
+You can store any type of data here. You have 2 ways to access the FlushSession.
+
+1. You can get FlushSession through the facade.
+
+```php
+use Devamirul\PhpMicro\core\Foundation\Application\Facade\Facades\Flush;
+
+Flush::set('example', 'example session string');
+```
+
+2. You can get FlushSession through the FlushSession helper function.
+
+```php
+flushMessage()->get('example');
+```
+
+Example:
+
+```php
+// Return bool.
+flushMessage()->has('example');
+Flush::has('example');
+
+// Destroy session data by key.
+Flush::delete('example');
+```
+
 ## Helpers:
 
 Micro frameworks provide some helper methods for the convenience of developers.
 
-https://github.com/DevAmirul/PHP-MVC-Micro-Framework/wiki/Helpers
+[Helpers Documentation](https://github.com/DevAmirul/PHP-MVC-Micro-Framework/wiki/Helpers)
