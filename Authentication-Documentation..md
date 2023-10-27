@@ -95,3 +95,49 @@ public function destroy() {
     (new AuthAttempt())->guard('editor')->destroy('/editors/login');
 }
 ```
+
+### Manually Registration Users:
+
+The framework gives you a method called "register". With the help of which you can register very easily.
+The register method is normally used to handle  registration from your application's "register" form.
+
+```php
+public function store(Request $request) {
+    $validator = new Validator();
+
+    $validation = $validator->validate($request->only('name', 'email', 'password', 'confirm_password'), [
+        'name'             => 'required',
+        'email'            => 'required|email',
+        'password'         => 'required|min:6',
+        'confirm_password' => 'required|same:password',
+    ]);
+
+    if ($validation->fails()) {
+        $errors = $validation->errors();
+
+        return back()->withError($errors);
+    } else {
+        $validatedData = $validation->getValidatedData();
+
+        (new AuthRegister())->register($validatedData);
+    }
+}
+```
+
+The register method accepts an array of key / value pairs as its first argument. A user will be created from the data in that array.
+
+If registration is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default '/login' route will be given. You can change the redirect link if you want.
+
+```php
+(new AuthRegister())->register($validatedData, '/editors/login');
+```
+If needed, you may specify an authentication guard before calling the login method:
+
+```php
+(new AuthRegister())->guard('editor')->register($validatedData, '/editors/login');
+```
+
+### Manually Forget Password Users:
+
+
+
