@@ -1,4 +1,3 @@
-
 ### Manually Authenticating Users:
 
 Micro framework's authentication facilities are made up of "guards". Guards define how users are authenticated for each request. For example, framework ships with a session guard which maintains state using session storage.
@@ -57,7 +56,7 @@ if (Auth::check()) {
 }
 ```
 
-## Manually Authenticating Users:
+#### Manually Authenticating:
 
 The framework gives you a method called "attempt". With the help of which you can login very easily.
 The attempt method is normally used to handle authentication attempts from your application's "login" form.
@@ -66,11 +65,14 @@ The attempt method is normally used to handle authentication attempts from your 
 (new AuthAttempt())->attempt(['email' => $email, 'password' => $password]);
 ```
 
-First, we will define the routes that are needed to request password reset links. To get started, we will define a route that returns a view with the 'login' request form:
+#### The login Request Form:
+
+First, we will define the routes that are needed to request login. To get started, we will define a route that returns a view with the 'login' form:
 
 ```php
 Router::get('/login', [AuthenticatedController::class, 'create'])->name('login')->middleware('guest');
 ```
+#### Handling The Form Submission:
 
 Of course, we need to define a route to actually submit the login form. This route will be responsible for validating incoming requests and logging in the user:
 
@@ -143,6 +145,11 @@ With example:
 Get & Show database errors:
 
  ```php
+<?= error()?>
+```
+With example:
+
+```php
 <form>
     <?php if (hasError()): ?>
         <div class="alert alert-success mt-3" role="alert">
@@ -152,9 +159,19 @@ Get & Show database errors:
 </form>
 ```
 
+#### Logging Out:
+
 To manually log users out of your application, you may use the destroy method provided by the Auth facade. This will remove the authentication information from the user's session so that subsequent requests are not authenticated.
 
-If logout is successful it will redirect to '/login' route. Otherwise.
+#### Handling The Delete request:
+
+First, we will define the routes that are needed to request logout.
+
+```php
+Router::delete('/logout', [AuthenticatedController::class, 'destroy'])->name('logout')->middleware('auth');
+```
+
+If logout is successful it will redirect to '/login' route.
 By default '/login' route will be given. You can change the redirect link if you want.
 
 ```php
@@ -162,7 +179,7 @@ public function destroy() {
     (new AuthAttempt())->destroy();
 }
 ```
-For multiple guards:
+If needed, you may specify an authentication guard before calling the login method.
 
 ```php
 public function destroy() {
@@ -174,6 +191,21 @@ public function destroy() {
 
 The framework gives you a method called "register". With the help of which you can register very easily.
 The register method is normally used to handle  registration from your application's "register" form.
+
+First, we will define the routes that are needed to request register. To get started, we will define a route that returns a view with the 'register' form:
+
+#### The register Request Form:
+
+```php
+Router::get('/register', [RegisteredUserController::class, 'create'])->name('register')->middleware('guest');
+```
+#### Handling The Form Submission:
+
+Of course, we need to define a route to actually submit the register form. This route will be responsible for validating incoming requests and registering in the user:
+
+```php
+Router::post('/register', [RegisteredUserController::class, 'store'])->name('register')->middleware('guest');
+```
 
 ```php
 public function store(Request $request) {
@@ -193,6 +225,8 @@ public function store(Request $request) {
     } else {
         $validatedData = $validation->getValidatedData();
 
+        unset($validatedData['confirm_password']);
+
         (new AuthRegister())->register($validatedData);
     }
 }
@@ -203,15 +237,23 @@ The register method accepts an array of key / value pairs as its first argument.
 If registration is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default '/login' route will be given. You can change the redirect link if you want.
 
 ```php
-(new AuthRegister())->register($validatedData, '/editors/login');
+(new AuthRegister())->register($validatedData, '/custom/login');
 ```
+
 If needed, you may specify an authentication guard before calling the login method:
 
 ```php
 (new AuthRegister())->guard('editor')->register($validatedData, '/editors/login');
 ```
 
-If registration successfull redirect login form and show success message:
+If registration successful redirect `/login` and show success message:
+
+Get & Show success message:
+
+```php
+<?=success()?>
+```
+With example:
 
 ```php
 <form>
@@ -223,29 +265,32 @@ If registration successfull redirect login form and show success message:
 </form>
 ```
 
-
 ### Manually Forget Password Users:
-
-
-
 
 Most web applications provide a way for users to reset their forgotten passwords. Rather than forcing you to re-implement this by hand for every application you create, Micro framework provides convenient services for sending password reset links and secure resetting passwords.
 
 The sendLink method is normally used to handle  send link from your application's "forget" form.
 
-#### The Password Reset Link Request Form:
+#### Password Reset Link Request Form:
 
 First, we will define the routes that are needed to request password reset links. To get started, we will define a route that returns a view with the password reset link request form:
 
 ```php
-Route::get('/forgot-password', function () {
-    return view('forgot-password');
-})->middleware('guest')->name('forgot.password');
+Router::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+    ->name('forgot.password')->middleware('guest');
 ```
 
 The view that is returned by this route should have a form containing an email field, which will allow the user to request a password reset link for a given email address.
 
-Next, we will define a route that handles the form submission request from the "forgot password" view. This route will be responsible for validating the email address and sending the password reset request to the corresponding user:
+#### Handling The Form Submission:
+
+Next, we will define a route that handles the form submission request from the "forgot password" view. This route will be responsible for validating the email address and sending the password reset request to the corresponding user.
+This route will be responsible for validating incoming requests and sending links to the user's mail address:
+
+```php
+Router::put('/forgot-password', [PasswordResetLinkController::class, 'store'])
+    ->name('forgot.password')->middleware('guest');
+```
 
 ```php
 public function store(Request $request) {
@@ -268,7 +313,7 @@ public function store(Request $request) {
     }
 }
 ```
-
+// TODO: 
 The sendLink method accepts email value as its first argument.
 
 If the reset link is sent successfully, a mail will be sent to your mail address with the reset link. Otherwise, a "DatabaseErrorException" is returned. By default the root will be '/reset' path. You can change the path if you want.
