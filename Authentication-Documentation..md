@@ -69,13 +69,13 @@ If authentication is successful it will redirect to '/login' route. Otherwise, f
 By default '/login' route will be given. You can change the redirect link if you want.
 
 ```php
-(new AuthAttempt())->attempt($validatedData, '\your-route');
+(new AuthAttempt())->attempt($validatedData, '/your-route');
 ```
 
 If needed, you may specify an authentication guard before calling the login method.
 
 ```php
-(new AuthAttempt())->guard('editor')->attempt($validatedData, '\editors\login');
+(new AuthAttempt())->guard('editor')->attempt($validatedData, '/editors/dashboard');
 ```
 
 To manually log users out of your application, you may use the destroy method provided by the Auth facade. This will remove the authentication information from the user's session so that subsequent requests are not authenticated.
@@ -92,6 +92,6 @@ For multiple guards:
 
 ```php
 public function destroy() {
-    (new AuthAttempt())->guard('editor')->destroy('\editors\login');
+    (new AuthAttempt())->guard('editor')->destroy('/editors/login');
 }
 ```
