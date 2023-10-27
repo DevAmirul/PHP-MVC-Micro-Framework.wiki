@@ -31,7 +31,6 @@ return [
 
 
 The framework gives you a method called "attempt". With the help of which you can login very easily.
-
 The attempt method is normally used to handle authentication attempts from your application's "login" form.
 
 ```php
@@ -65,7 +64,7 @@ The default `config/auth.php` configuration file instructs the app to use the `a
 You may change these values within your configuration file based on the needs of your application.
 
 
-If authentication is successful it will redirect to '/login' route. Otherwise, false is returned.
+If authentication is successful it will redirect to '/login' route. Otherwise, redirect back with error data.
 By default '/login' route will be given. You can change the redirect link if you want.
 
 ```php
@@ -76,6 +75,13 @@ If needed, you may specify an authentication guard before calling the login meth
 
 ```php
 (new AuthAttempt())->guard('editor')->attempt($validatedData, '/editors/dashboard');
+```
+
+Show validation errors:
+ ```php
+<form>
+    <div class="form-text"> <?= errors('email')?> </div>
+</form>
 ```
 
 To manually log users out of your application, you may use the destroy method provided by the Auth facade. This will remove the authentication information from the user's session so that subsequent requests are not authenticated.
@@ -137,7 +143,161 @@ If needed, you may specify an authentication guard before calling the login meth
 (new AuthRegister())->guard('editor')->register($validatedData, '/editors/login');
 ```
 
+If registration successfull redirect login form and show success message:
+
+```php
+<form>
+    <?php if (hasSuccess()): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            <?=success()?>
+        </div>
+    <?php endif?>
+</form>
+```
+
+
 ### Manually Forget Password Users:
 
 
+
+
+Most web applications provide a way for users to reset their forgotten passwords. Rather than forcing you to re-implement this by hand for every application you create, Micro framework provides convenient services for sending password reset links and secure resetting passwords.
+
+The sendLink method is normally used to handle  send link from your application's "forget" form.
+
+#### The Password Reset Link Request Form:
+
+First, we will define the routes that are needed to request password reset links. To get started, we will define a route that returns a view with the password reset link request form:
+
+```php
+Route::get('/forgot-password', function () {
+    return view('forgot-password');
+})->middleware('guest')->name('forgot.password');
+```
+
+The view that is returned by this route should have a form containing an email field, which will allow the user to request a password reset link for a given email address.
+
+Next, we will define a route that handles the form submission request from the "forgot password" view. This route will be responsible for validating the email address and sending the password reset request to the corresponding user:
+
+```php
+public function store(Request $request) {
+    $validator = new Validator();
+
+    $validation = $validator->validate($request->only('email'), [
+        'email' => 'required|email',
+    ]);
+
+    if ($validation->fails()) {
+        $errors = $validation->errors();
+
+        return back()->withError($errors);
+    } else {
+        $validatedData = $validation->getValidatedData();
+
+        $email = $validatedData['email'];
+
+        (new AuthReset())->sendLink($email);
+    }
+}
+```
+
+The sendLink method accepts email value as its first argument.
+
+If the reset link is sent successfully, a mail will be sent to your mail address with the reset link. Otherwise, a "DatabaseErrorException" is returned. By default the root will be '/reset' path. You can change the path if you want.
+
+```php
+(new AuthReset())->sendLink($email);
+```
+If needed, you may specify an authentication guard before calling the login method:
+
+```php
+(new AuthReset())->guard('editor')->sendLink($email);
+```
+
+Your reset link will be:- "http://localhost:8000/reset?reset=ed9cdbc206c4e440f70cea5740932400c2c1a1a3e53ce7168460fb60868d2bc6316a0e403c63a0d7&email=user@mail.com"
+
+If you change the reset path:
+
+```php
+(new AuthReset())->sendLink($email, 'your-reset-path');
+```
+
+Then the link will be like:- "http://localhost:8000/your-reset-path?reset=ed9cdbc206c4e440f70cea5740932400c2c1a1a3e53ce7168460fb60868d2bc6316a0e403c63a0d7&email=user@mail.com"
+
+
+#### Handling The Form Submission:
+
+Next, we will define a route that handles the form submission request from the "forgot password" view. This route will be responsible for validating the email address and sending the password reset request to the corresponding user:
+
+
+```php
+public function store(Request $request) {
+    $validator = new Validator();
+
+    $validation = $validator->validate($request->only('reset_token', 'email', 'password', 'confirm_password'), [
+        'reset_token'      => 'required',
+        'email'            => 'required|email',
+        'password'         => 'required|min:6',
+        'confirm_password' => 'required|same:password',
+    ]);
+
+    if ($validation->fails()) {
+        $errors = $validation->errors();
+        return back()->withError($errors);
+    } else {
+        $validatedData = $validation->getValidatedData();
+        (new AuthReset())->resetPassword($validatedData);
+    }
+}
+```
+
+### The Password Reset Form:
+
+Next, we will define the routes necessary to actually reset the password once the user clicks on the password reset link that has been emailed. This route will receive a token param that we will use later to verify the password reset request:
+
+```php
+Router::get('/reset', [NewPasswordController::class, 'create'])->name('reset')->middleware('guest');
+```
+The view that is returned by this route should display a form containing an email field, a password field, a password_confirmation field, and a hidden token field, which should contain the value of the secret $token received by our route.
+
+#### Handling The Form Submission:
+
+Of course, we need to define a route to actually handle the password reset form submission. This route will be responsible for validating the incoming request and updating the user's password in the database:
+
+```php
+Router::put('/reset', [NewPasswordController::class, 'store'])->name('reset')->middleware('guest');
+```
+
+```php
+public function store(Request $request) {
+    $validator = new Validator();
+
+    $validation = $validator->validate($request->only('reset_token', 'email', 'password', 'confirm_password'), [
+        'reset_token'      => 'required',
+        'email'            => 'required|email',
+        'password'         => 'required|min:6',
+        'confirm_password' => 'required|same:password',
+    ]);
+
+    if ($validation->fails()) {
+        $errors = $validation->errors();
+        return back()->withError($errors);
+    } else {
+        $validatedData = $validation->getValidatedData();
+        (new AuthReset())->resetPassword($validatedData);
+    }
+}
+```
+The resetPassword method accepts an array of key/value pairs as its first argument. That array will be validated by data token and email to see if you are valid for this request, if the email and token is valid your new password will be set.
+
+If reset password is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default '/login' route will be given. You can change the redirect link if you want.
+```php
+(new AuthReset())->resetPassword($validatedData, '/editors/login');
+```
+
+If needed, you may specify an authentication guard before calling the login method:
+
+```php
+(new AuthReset())->guard('editor')->resetPassword($validatedData, '/editors/login');
+```
 
