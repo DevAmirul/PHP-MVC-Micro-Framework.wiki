@@ -1,3 +1,4 @@
+### Manually Authenticating Users:
 
 Micro framework's authentication facilities are made up of "guards". Guards define how users are authenticated for each request. For example, framework ships with a session guard which maintains state using session storage.
 
