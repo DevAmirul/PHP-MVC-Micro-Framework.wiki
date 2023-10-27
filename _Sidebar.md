@@ -9,9 +9,9 @@
 - **[Views](#views)**
 - **[Models](#models)**
 - **[Database](#database)**
-- **[Guards](#guard)**
+- **[Guards](#guards)**
 - **[Authentication](#authentication)**
 - **[Mail](#mail)**
 - **[Event](#event)**
-- **[Session](#session)**
+- **[Sessions](#sessions)**
 - **[Helpers](#helpers)**
