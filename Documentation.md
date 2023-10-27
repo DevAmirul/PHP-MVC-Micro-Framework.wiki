@@ -709,7 +709,7 @@ Mail::mailer()
 ```
 
 
-## Events:
+## Event:
 
 Almost every modern web application provides event listener system. Micro framework's events provide a simple observer pattern implementation, allowing you to listen for various events that occur within your application And you can trigger events when needed.
 
