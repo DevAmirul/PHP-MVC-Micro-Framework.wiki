@@ -11,6 +11,7 @@
 - **[Database](#database)**
 - **[Guards](#guards)**
 - **[Validation](#validation)**
+- **[Forms](#forms)**
 - **[Authentication](#authentication)**
 - **[Mail](#mail)**
 - **[Event](#event)**
