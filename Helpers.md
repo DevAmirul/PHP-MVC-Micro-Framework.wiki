@@ -168,9 +168,9 @@ redirect('/redirect-link');
 ```php
 back();
 ```
-**Finds routes by route name and redirect this route**
+**Finds route by route name and redirect this route**
 ```php
-route('users');
+toRoute('users');
 ```
 **Get the evaluated view contents for the given view**
 ```php
