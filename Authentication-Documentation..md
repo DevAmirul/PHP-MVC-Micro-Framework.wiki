@@ -1,7 +1,15 @@
+## Table of Contents
+
+- **[Manually Authenticating Users](#Manually-Authenticating-Users)**
+- **[Manually Registration Users](#Manually-Registration-Users)**
+- **[Manually Forget Password Users](#Manually-Forget-Password-Users)**
+- **[Resetting The Password](#Resetting-The-Password)**
+
 ### Manually Authenticating Users:
 
 Micro framework's authentication facilities are made up of "guards". Guards define how users are authenticated for each request. For example, framework ships with a session guard which maintains state using session storage.
 
+#### Config:
 Your application's authentication configuration file is located at `config/auth.php`:
 
 ```php
