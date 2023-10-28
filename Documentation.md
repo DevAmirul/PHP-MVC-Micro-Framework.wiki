@@ -828,14 +828,31 @@ $validation = $validator->validate(request()->input(), [
 if ($validation->fails()) {
 	// handling errors
 	$errors = $validation->errors();
-	echo "<pre>";
-	print_r($errors->firstOfAll());
-	echo "</pre>";
-	exit;
+
+    return back()->withError($errors);
 } else {
 	// validation passes
 	echo "Success!";
 }
+```
+
+Get & Show validation errors:
+
+```php
+<?= errors('email')?>
+```
+
+With Example:
+
+```php
+<form>
+   <div class="mb-3">
+       <label for="exampleInputEmail" class="form-label">Email address</label>
+       <input type="email" name="email" class="form-control" id="exampleInputEmail" aria-describedby="emailHelp">
+
+       <div id="emailHelp" class="form-text"> <?= errors('email')?> </div>
+   </div>
+</form>
 ```
 
 **See the [Rakit package](https://github.com/rakit/validation) documentation for details.**
@@ -866,7 +883,7 @@ $validation = $validator->validate(request()->input(), [
 
 Many web applications provide a way for their users to authenticate with the application and "login". Implementing this feature in web applications can be a complex and potentially risky endeavor. For this reason, Micro framework strives to give you the tools you need to implement authentication quickly, securely, and easily.
 
-[Authentication Documentation](https://github.com/DevAmirul/PHP-MVC-Micro-Framework/wiki/Authentication)
+[Authentication Documentation](https://github.com/DevAmirul/PHP-MVC-Micro-Framework/wiki/Authentication-Documentation.)
 
 
 ## Mail:
