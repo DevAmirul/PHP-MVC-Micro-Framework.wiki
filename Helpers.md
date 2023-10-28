@@ -1,4 +1,12 @@
-#### General Helpers:
+## Table of Contents
+
+- **[General Helpers](#General-Helpers)**
+- **[Form Helpers](#Form-Helpers)**
+- **[Request Helpers](#Request-Helpers)**
+- **[Response Helpers](#Response-Helpers)**
+
+
+### General Helpers:
 
 **Get Application instance**
 ```php
@@ -74,7 +82,7 @@ basePath();
 url();
 ```
 
-#### Form Helpers:
+### Form Helpers:
 
 **Set new CSRF value**
 ```php
@@ -135,7 +143,7 @@ Example:
 hasSuccess();
 ```
 
-#### Request Helpers:
+### Request Helpers:
 
 **Get request instance**
 ```php
@@ -146,7 +154,7 @@ Example:
 request()->input();
 ```
 
-#### Response Helpers:
+### Response Helpers:
 
 **The abort function throws an HTTP exception which will be rendered by the exception handler**
 ```php
