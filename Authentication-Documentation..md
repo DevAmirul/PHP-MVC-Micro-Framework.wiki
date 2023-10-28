@@ -112,7 +112,7 @@ You may change these values within your configuration file based on the needs of
 
 
 If authentication is successful it will redirect to '/' route. Otherwise, redirect back with error data.
-By default '/' route will be given. You can change the redirect link if you want.
+By default the route as the second argument will be the path '/'. You can change the redirect link if you want.
 
 ```php
 (new AuthAttempt())->attempt($validatedData, '/dashboard');
@@ -142,7 +142,7 @@ With example:
 </form>
 ```
 
-Get & Show database errors:
+Get & Show not found email error message:
 
  ```php
 <?= error()?>
@@ -172,7 +172,7 @@ Router::delete('/logout', [AuthenticatedController::class, 'destroy'])->name('lo
 ```
 
 If logout is successful it will redirect to '/login' route.
-By default '/login' route will be given. You can change the redirect link if you want.
+By default the route as the second argument will be the path '/login'. You can change the redirect link if you want.
 
 ```php
 public function destroy() {
@@ -234,7 +234,7 @@ public function store(Request $request) {
 
 The register method accepts an array of key / value pairs as its first argument. A user will be created from the data in that array.
 
-If registration is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default '/login' route will be given. You can change the redirect link if you want.
+If registration is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default the route as the second argument will be the path '/login'. You can change the redirect link if you want.
 
 ```php
 (new AuthRegister())->register($validatedData, '/custom/login');
@@ -313,10 +313,10 @@ public function store(Request $request) {
     }
 }
 ```
-// TODO: 
-The sendLink method accepts email value as its first argument.
 
-If the reset link is sent successfully, a mail will be sent to your mail address with the reset link. Otherwise, a "DatabaseErrorException" is returned. By default the root will be '/reset' path. You can change the path if you want.
+The sendLink method accepts the email value as its first argument.
+If the reset link is sent successfully, a mail will be sent to your mail address with the reset link. Otherwise, redirect back with an error message if the email is not found, or returns a "DatabaseErrorException" if there is a database error. By default the route as the second argument will be the path '/reset'. You can change the path if you want.
+
 
 ```php
 (new AuthReset())->sendLink($email);
@@ -327,7 +327,7 @@ If needed, you may specify an authentication guard before calling the login meth
 (new AuthReset())->guard('editor')->sendLink($email);
 ```
 
-Your reset link will be:- "http://localhost:8000/reset?reset=ed9cdbc206c4e440f70cea5740932400c2c1a1a3e53ce7168460fb60868d2bc6316a0e403c63a0d7&email=user@mail.com"
+Your reset link will be:- "http://localhost:8000/reset?reset=ed9cdbc206c4e440f70cea5740932400c2c1a1a3e53ce7168460fb60868d2bc6316a0e403c63a0d7&email=editor@mail.com"
 
 If you change the reset path:
 
@@ -338,39 +338,33 @@ If you change the reset path:
 Then the link will be like:- "http://localhost:8000/your-reset-path?reset=ed9cdbc206c4e440f70cea5740932400c2c1a1a3e53ce7168460fb60868d2bc6316a0e403c63a0d7&email=user@mail.com"
 
 
-#### Handling The Form Submission:
-
-Next, we will define a route that handles the form submission request from the "forgot password" view. This route will be responsible for validating the email address and sending the password reset request to the corresponding user:
-
+Get & Show not found email error message:
 
 ```php
-public function store(Request $request) {
-    $validator = new Validator();
+<?= error()?>
+```
+With example:
 
-    $validation = $validator->validate($request->only('reset_token', 'email', 'password', 'confirm_password'), [
-        'reset_token'      => 'required',
-        'email'            => 'required|email',
-        'password'         => 'required|min:6',
-        'confirm_password' => 'required|same:password',
-    ]);
-
-    if ($validation->fails()) {
-        $errors = $validation->errors();
-        return back()->withError($errors);
-    } else {
-        $validatedData = $validation->getValidatedData();
-        (new AuthReset())->resetPassword($validatedData);
-    }
-}
+```php
+<form>
+    <?php if (hasError()): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            <?= error() ?>
+        </div>
+    <?php endif?>
+</form>
 ```
 
-### The Password Reset Form:
+### Resetting The Password:
+
+#### The Password Reset Form:
 
 Next, we will define the routes necessary to actually reset the password once the user clicks on the password reset link that has been emailed. This route will receive a token param that we will use later to verify the password reset request:
 
 ```php
 Router::get('/reset', [NewPasswordController::class, 'create'])->name('reset')->middleware('guest');
 ```
+
 The view that is returned by this route should display a form containing an email field, a password field, a password_confirmation field, and a hidden token field, which should contain the value of the secret $token received by our route.
 
 #### Handling The Form Submission:
@@ -403,9 +397,10 @@ public function store(Request $request) {
 ```
 The resetPassword method accepts an array of key/value pairs as its first argument. That array will be validated by data token and email to see if you are valid for this request, if the email and token is valid your new password will be set.
 
-If reset password is successful it will redirect to '/login' route. Otherwise, a "DatabaseErrorException" is returned. By default '/login' route will be given. You can change the redirect link if you want.
+If reset password is successful it will redirect to '/login' route. Otherwise, redirect back with an error message if the email or token is not found, or returns a "DatabaseErrorException" if there is a database error. By default '/login' route will be given. You can change the redirect link if you want.
+
 ```php
-(new AuthReset())->resetPassword($validatedData, '/editors/login');
+(new AuthReset())->resetPassword($validatedData, '/custom/login');
 ```
 
 If needed, you may specify an authentication guard before calling the login method:
@@ -413,5 +408,22 @@ If needed, you may specify an authentication guard before calling the login meth
 ```php
 (new AuthReset())->guard('editor')->resetPassword($validatedData, '/editors/login');
 ```
+**After resetting the password, the token will be automatically deleted from the database.**
 
-After resetting the password, the token will be automatically deleted from the database.
+
+Get & Show not found email error message:
+
+```php
+<?= error()?>
+```
+With example:
+
+```php
+<form>
+    <?php if (hasError()): ?>
+        <div class="alert alert-success mt-3" role="alert">
+            <?= error() ?>
+        </div>
+    <?php endif?>
+</form>
+```
