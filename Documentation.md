@@ -328,6 +328,13 @@ public function handle(Request $request, array $guards) {
 
 **Remember, any HTML forms pointing to POST, PUT, PATCH, or DELETE routes that are defined in the web routes file should include a CSRF token field. Otherwise, the request will be rejected.**
 
+```php
+<form method="POST" action="/profile">
+    <?=setCsrf()?>
+    ...
+</form>
+```
+
 #### Set default middlewares:
 
 If you want to set some middleware to Https verbs by default, you can do that very easily, The defined middleware will run when that https method request is handled:
