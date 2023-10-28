@@ -1,7 +1,9 @@
 ## Service Providers and Container
+
 `app/Providers`: You can Register any application services and bootstrap any application service and want to do something before handling the request.
 
 ### Make providers
+To create a new providers, use the `composer providers` command:
 
 ```cli
 composer providers
@@ -220,7 +222,9 @@ The predefined middleware files are :- `AuthMiddleware.php` `GuestMiddleware.php
 
 <em>**By default you will get request instance in handle method.**</em>
 
-### Make middleware
+### Make middleware:
+
+To create a new middleware, use the `composer middleware` command:
 
 ```cli
 composer middleware
@@ -265,23 +269,76 @@ public function handle(Request $request, array $guards) {
 }
 ```
 ### Add middleware
-// TODO: add config
-We can easily add middleware to root. As Laravel does.
+
+After creating the middleware add it to the middleware array in the 'config/middleware.php' file.
+Add your own middleware to this list and assign it an alias of your choice:
+
+```php
+'middleware' => [
+    'auth'  => App\Http\Middleware\AuthMiddleware::class,
+    'guest' => App\Http\Middleware\GuestMiddleware::class,
+    'csrf'  => Devamirul\PhpMicro\core\Foundation\Middleware\Middlewares\CsrfMiddleware::class,
+],
+```
+
+If you would like to assign middleware to specific routes, you may invoke the middleware method when defining the route.
+Once the middleware alias is defined, you use the alias when assigning middleware to routes:
 
 ```php
 Router::get('/users/:id', function(int $id){
     return 'User id - ' . $id;
-})->name('users')->middleware('auth');
+})->middleware('auth');
 ```
+
+You can assign multiple middleware at once if you want:
+
+```php
+Router::get('/users/:id', function(int $id){
+    return 'User id - ' . $id;
+})->middleware(['auth','csrf']);
+```
+
+#### Middleware Parameters:
 
 **We can optionally pass the guard name as a parameter to the middleware if there is multiple auth using guard.**
 
 ```php
-Router::get('/login', [AuthenticatedController::class, 'create'])->name('login')->middleware('guest:admin');
+Router::get('/login', [AuthenticatedController::class, 'create'])->name('login')->middleware('guest:editor');
+```
+
+Handle middleware arguments:
+
+```php
+public function handle(Request $request, array $guards) {
+    if (!empty($guards)) {
+        // Handle middleware arguments.
+        foreach ($guards as $guard) {
+            if (!Auth::guard($guard)->check() && $guard === 'admin') {
+                return redirect('/admin/login');
+            }
+        }
+    } elseif (!Auth::check()) {
+        return redirect('/login');
+    }
+    return;
+}
+```
+
+#### Set default middlewares:
+
+If you want to set some middleware to Https verbs by default, you can do that very easily, The defined middleware will run when that https method request is handled:
+
+```php
+'get'        => [],
+'post'       => [ 'csrf' ],
+'put'        => [ 'csrf' ],
+'patch'      => [ 'csrf' ],
+'delete'     => [ 'csrf' ],
 ```
 
 
 ## Controllers:
+
 `app/Http/Controllers`: Controllers respond to user actions (submitting forms, show users, any action etc.). Controllers are classes that extend the BaseController class.
 
 Controllers are stored in the app/Controllers folder. A sample Welcome controllers are included. Controller classes need to be in the App/Controllers namespace. You can add subdirectories to organize your controllers.
@@ -289,6 +346,8 @@ Controllers are stored in the app/Controllers folder. A sample Welcome controlle
 <em>**By default you will get request instance in each method.**</em>
 
 ### Make controller
+
+To create a new controller, use the `composer controller` command:
 
 ```cli
 composer controller
@@ -351,9 +410,11 @@ or
 return layout('main')->status(200)->view('welcome');
 ```
 
+
 ## Models:
-// TODO: cli
+
 Models are used to get and store data in your application. They know nothing about how this data will be presented in the views. Models extend the `src\core\Foundation\Model` class and use PDO to access the database (by [Medoo](https://medoo.in)). They're stored in the `app/Models` folder.
+
 
 ```php
 namespace App\Models;
@@ -372,6 +433,79 @@ protected $table = 'editors'
 ```
 
 ## Database:
+
+### Migrations
+You can easily create database tables through migration.
+
+#### Create migration:
+
+You may use the 'composer create' command to generate a database migration. The new migration will be placed in your 'database/migrations' directory.
+
+```cli
+composer create
+```
+The command line interface will ask you for a table name, you enter a name. It will automatically add "_table" to the name you provided. For example you want to create a table named "users". Then your migration class will be `users_table.php`.
+
+Also it will ask you if you want a model and controller relative to the table name. You can press 'y' if you want it or 'n' if you don't want it.
+
+When you press 'y' it will automatically create a model and controller matching the table name you provided.
+For example you want to create a table called "users". Then your model class will be `users.php` and controller class will be `UsersController`, it will automatically add `Controller` at the end.
+
+The migration file will look like this:
+
+```php
+use Devamirul\PhpMicro\core\Foundation\CLI\Database\Base\BaseMigration;
+
+class users_table extends BaseMigration {
+
+    /**
+     * Run the migrations.
+     */
+    public function up() {
+        return static::db()->create('users', [
+            'id'          => [
+                'INT',
+                'NOT NULL',
+                'AUTO_INCREMENT',
+                'PRIMARY KEY',
+            ],
+            'name'        => [
+                'VARCHAR(30)',
+                'NOT NULL',
+            ],
+            'created_at'  => [
+                'TIMESTAMP',
+                'NOT NULL',
+                'DEFAULT CURRENT_TIMESTAMP',
+            ],
+            'updated_at'  => [
+                'TIMESTAMP',
+                'NOT NULL',
+                'DEFAULT NOW()',
+                'ON UPDATE NOW()',
+            ],
+        ]);
+    }
+}
+```
+
+#### Running migrations:
+
+To run all of your outstanding migrations, execute the `composer migrate` command:
+
+```cli
+composer migrate
+```
+
+#### Drop migrations:
+
+The `composer drop` command will drop all tables from the database:
+
+```cli
+composer drop
+```
+
+### Connect database:
 
 Almost every modern web application interacts with a database. micro framework makes interacting with databases extremely simple across a variety of supported databases using SQL.
 
@@ -407,7 +541,7 @@ return [
 ];
 ```
 
-### DB instance:
+### Get database instance:
 
 **DB::db()** actually returns a [Medoo](https://medoo.in) singleton instance behind the scenes.
 
@@ -416,6 +550,7 @@ DB::db();
 ```
 
 **You can easily perform tasks using model.**
+
 #### Model:
 
 If your model's corresponding database table does not fit this convention, you may manually specify the model's table name by defining a table property on the model:
@@ -658,6 +793,81 @@ return [
     ],
 ];
 ```
+
+## Validation:
+
+Micro Framework provides a nice and easy way to validate incoming data to your application.
+For validation, Micro Framework uses a package called [Rakit Validation](https://github.com/rakit/validation) behind the scenes.
+
+#### Features:
+
+- API like Laravel validation.
+- Array validation.
+- $_FILES validation with multiple file support.
+- Custom attribute aliases.
+- Custom validation messages.
+- Custom rule.
+
+There are two ways to validating data with this library. Using make to make validation object, then validate it using validate. Or just use validate.
+
+Examples:
+
+```php
+require('vendor/autoload.php');
+
+use Rakit\Validation\Validator;
+
+$validator = new Validator;
+
+$validation = $validator->validate(request()->input(), [
+    'email'                 => 'required|email',
+    'password'              => 'required|min:6',
+    'confirm_password'      => 'required|same:password',
+]);
+
+if ($validation->fails()) {
+	// handling errors
+	$errors = $validation->errors();
+	echo "<pre>";
+	print_r($errors->firstOfAll());
+	echo "</pre>";
+	exit;
+} else {
+	// validation passes
+	echo "Success!";
+}
+```
+
+**See the [Rakit package](https://github.com/rakit/validation) documentation for details.**
+
+**But one thing should be noted.**
+
+- The [Rakit package](https://github.com/rakit/validation) uses the "$_post" method to capture form input data. But you should use 'request()->input()' or 'request()->all()' or 'request()->only('email')' method.
+
+Example:
+
+In [Rakit package](https://github.com/rakit/validation):
+
+```php
+$validation = $validator->validate($_POST, [
+    'email'                 => 'required|email'
+]);
+```
+
+In framework:
+
+```php
+$validation = $validator->validate(request()->input(), [
+    'email'                 => 'required|email'
+]);
+```
+
+## Authentication:
+
+Many web applications provide a way for their users to authenticate with the application and "login". Implementing this feature in web applications can be a complex and potentially risky endeavor. For this reason, Micro framework strives to give you the tools you need to implement authentication quickly, securely, and easily.
+
+[Authentication Documentation](https://github.com/DevAmirul/PHP-MVC-Micro-Framework/wiki/Authentication)
+
 
 ## Mail:
 Almost every modern web application provides mailing system . The framework helps you send mails very easily. It is very simple, below we will see its example.
