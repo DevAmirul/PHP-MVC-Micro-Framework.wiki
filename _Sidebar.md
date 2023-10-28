@@ -10,8 +10,8 @@
 - **[Models](#models)**
 - **[Database](#database)**
 - **[Guards](#guards)**
-- **[Validation](#validation)**
 - **[Forms](#forms)**
+- **[Validation](#validation)**
 - **[Authentication](#authentication)**
 - **[Mail](#mail)**
 - **[Event](#event)**
