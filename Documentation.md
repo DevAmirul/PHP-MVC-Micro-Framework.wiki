@@ -158,7 +158,7 @@ request()->all();
 request()->getParam();
 ```
 
-Also you will get methods.
+Also you will find some other methods.
 
 `isGet()` `isPost()` `isPut()` `isPatch()` `isDelete()`
 
