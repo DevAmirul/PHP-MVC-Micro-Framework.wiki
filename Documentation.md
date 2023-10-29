@@ -130,21 +130,32 @@ request()->all();
 **You get the following methods from the Request class.**
 
 ```php
+// Get all input data.
 request()->input();
 
+// Get input data specified by key, return default data if key not found.
 request()->input('name', 'default');
 
+// Get input data specified by key.
 request()->only('name', 'email');
 
+// Get path.
 request()->path();
 
+// Get all query.
 request()->query();
 
+// Get query data specified by key.
 request()->query('name');
 
+// Get current method.
 request()->method();
 
+// Get all input data.
 request()->all();
+
+// Get dynamic params.
+request()->getParam();
 ```
 
 Also you will get methods.
