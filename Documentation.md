@@ -245,7 +245,7 @@ The command line interface will ask you for a middleware name, you enter a name.
 
 
 ```php
-namespace App\Http\Middleware;
+namespace App\Http\Middlewares;
 
 use Devamirul\PhpMicro\core\Foundation\Application\Request\Request;
 use Devamirul\PhpMicro\core\Foundation\Middleware\Interface\Middleware;
@@ -254,7 +254,7 @@ class AuthMiddleware implements Middleware {
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, array $guards) {
+    public function handle(Request $request, array $guards): void {
         //
     }
 }
@@ -266,10 +266,10 @@ For example, This framework includes a middleware that verifies the user of your
 use Devamirul\PhpMicro\core\Foundation\Application\Facade\Facades\Auth;
 use Devamirul\PhpMicro\core\Foundation\Application\Request\Request;
 
-public function handle(Request $request, array $guards) {
+public function handle(Request $request, array $guards): void {
     if (!empty($guards)) {
         foreach ($guards as $guard) {
-            if (!Auth::guard($guard)->check() && $guard === 'admin') {
+            if ($guard === 'admin' && !Auth::guard($guard)->check()) {
                 return redirect('/admin/login');
             }
         }
@@ -286,8 +286,8 @@ Add your own middleware to this list and assign it an alias of your choice:
 
 ```php
 'middleware' => [
-    'auth'  => App\Http\Middleware\AuthMiddleware::class,
-    'guest' => App\Http\Middleware\GuestMiddleware::class,
+    'auth'  => App\Http\Middlewares\AuthMiddleware::class,
+    'guest' => App\Http\Middlewares\GuestMiddleware::class,
     'csrf'  => Devamirul\PhpMicro\core\Foundation\Middleware\Middlewares\CsrfMiddleware::class,
 ],
 ```
@@ -324,7 +324,7 @@ public function handle(Request $request, array $guards) {
     if (!empty($guards)) {
         // Handle middleware arguments.
         foreach ($guards as $guard) {
-            if (!Auth::guard($guard)->check() && $guard === 'admin') {
+            if ($guard === 'admin' && !Auth::guard($guard)->check()): void {
                 return redirect('/admin/login');
             }
         }
@@ -349,6 +349,8 @@ public function handle(Request $request, array $guards) {
 #### Set default middlewares:
 
 If you want to set some middleware to Https verbs by default, you can do that very easily, The defined middleware will run when that https method request is handled:
+
+Open `config/middleware.php`
 
 ```php
 'get'        => [],
