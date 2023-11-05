@@ -269,9 +269,10 @@ use Devamirul\PhpMicro\core\Foundation\Application\Request\Request;
 public function handle(Request $request, array $guards) {
     if (!empty($guards)) {
         foreach ($guards as $guard) {
-            if ($guard === 'admin' && !Auth::guard($guard)->check()) {
-                return redirect('/admin/login');
-            }
+           if ($guard === 'editor' && Auth::guard($guard)->check()) {
+               return;
+           }
+           return redirect('/editors/login');
         }
     } elseif (!Auth::check()) {
         return redirect('/login');
@@ -322,11 +323,11 @@ Handle middleware arguments:
 ```php
 public function handle(Request $request, array $guards) {
     if (!empty($guards)) {
-        // Handle middleware arguments.
         foreach ($guards as $guard) {
-            if ($guard === 'admin' && !Auth::guard($guard)->check()): void {
-                return redirect('/admin/login');
-            }
+           if ($guard === 'editor' && Auth::guard($guard)->check()) {
+               return;
+           }
+           return redirect('/editors/login');
         }
     } elseif (!Auth::check()) {
         return redirect('/login');
