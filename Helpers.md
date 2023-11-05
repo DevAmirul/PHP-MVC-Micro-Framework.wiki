@@ -158,23 +158,23 @@ request()->input();
 
 **The abort function throws an HTTP exception which will be rendered by the exception handler**
 ```php
-abort(404, 'optional message');
+return abort(404, 'optional message');
 ```
 **Redirect link**
 ```php
-redirect('/redirect-link');
+return redirect('/redirect-link');
 ```
 **Create a new redirect response to the previous location**
 ```php
-back();
+return back();
 ```
 **Finds route by route name and redirect this route**
 ```php
-toRoute('users');
+return toRoute('users');
 ```
 **Get the evaluated view contents for the given view**
 ```php
-view('welcome');
+return view('welcome');
 ```
 **Set the response status code with the view content**
 ```php
