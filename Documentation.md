@@ -254,7 +254,7 @@ class AuthMiddleware implements Middleware {
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, array $guards): void {
+    public function handle(Request $request, array $guards) {
         //
     }
 }
@@ -266,7 +266,7 @@ For example, This framework includes a middleware that verifies the user of your
 use Devamirul\PhpMicro\core\Foundation\Application\Facade\Facades\Auth;
 use Devamirul\PhpMicro\core\Foundation\Application\Request\Request;
 
-public function handle(Request $request, array $guards): void {
+public function handle(Request $request, array $guards) {
     if (!empty($guards)) {
         foreach ($guards as $guard) {
             if ($guard === 'admin' && !Auth::guard($guard)->check()) {
