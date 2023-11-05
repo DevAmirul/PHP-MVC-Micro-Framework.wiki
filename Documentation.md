@@ -205,19 +205,19 @@ Let's discuss the second parameter. The second parameter accepts a closure or an
 ```php
 use App\Controllers\WelcomeController;
 
-$router->get('/', [WelcomeController::class, 'index'])->name('home');
+Router::get('/', [WelcomeController::class, 'index'])->name('home');
 ```
 
 **Use return instead of echo.**
 
 ```php
 // Right way.
-$router->get('/greeting', function () {
+Router::get('/greeting', function () {
     return 'Hello World';
 });
 
 // wrong way.
-$router->get('/greeting', function () {
+Router::get('/greeting', function () {
     echo 'Hello World';
 });
 ```
@@ -228,7 +228,7 @@ By default router case sensitive mode is enabled.
 The third parameter of route is set to true by default. You can disable case sensitive mode by setting the second parameter to false:
 
 ```php
-$router->get('/', [WelcomeController::class, 'index'], false)->name('home');
+Router::get('/', [WelcomeController::class, 'index'], false)->name('home');
 ``` -->
 
 ### Named Routes:
@@ -238,7 +238,7 @@ Named routes allow the convenient generation of URLs or redirects for specific r
 **Route names should always be unique.**
 
 ```php
-$router->get('/user/profile', function () {
+Router::get('/user/profile', function () {
     // ...
 })->name('profile');
 ```
@@ -254,7 +254,7 @@ return toRoute('profile');
 If the named route defines parameters, you may pass the parameters as the second argument to the `toRoute` function. The given parameters will automatically be inserted into the generated URL in their correct positions:
 
 ```php
-$router->get('/user/:id/profile', function () {
+Router::get('/user/:id/profile', function () {
     // ...
 })->name('profile');
 
@@ -264,7 +264,7 @@ return toRoute('profile', ['id' => 1]);
 If you pass additional parameters in the array, those key / value pairs will automatically be added to the generated URL's query string:
 
 ```php
-$router->get('/user/:id/profile', function () {
+Router::get('/user/:id/profile', function () {
     // ...
 })->name('profile');
 
@@ -278,7 +278,7 @@ return toRoute('profile', ['id' => 1, 'photos' => 'yes']);
 Sometimes you will need to capture segments of the URI within your route. For example, you may need to capture a user's ID from the URL. You can get it through `$request->getParam()` method.
 
 ```php
-$router->get('/user/:id', function (Request $request) {
+Router::get('/user/:id', function (Request $request) {
     return 'User ' . $request->getParam('id');
 });
 ```
@@ -286,7 +286,7 @@ $router->get('/user/:id', function (Request $request) {
 You may define as many route parameters as required by your route:
 
 ```php
-$router->get('/posts/:post/comments/:comment', function (Request $request) {
+Router::get('/posts/:post/comments/:comment', function (Request $request) {
     //Get all parameters array.
     return 'User ' . $request->getParam();
 
@@ -304,14 +304,14 @@ Automatically get 'Request' instances in your route callback or controller.
 In callback:
 
 ```php
-$router->get('/user/:id', function (Request $request) {
+Router::get('/user/:id', function (Request $request) {
     return 'User ' . $request->getParam('id');
 });
 ```
 In controller:
 
 ```php
-$router->get('/user/:id', [UserController::class, 'index']);
+Router::get('/user/:id', [UserController::class, 'index']);
 ```
 
 ```php
@@ -335,7 +335,7 @@ Occasionally you may need to specify a route parameter that may not always be pr
 **Optional parameters cannot be checked with regular expressions.**
 
 ```php
-$router->get('/user/:name?', function () {
+Router::get('/user/:name?', function () {
     //
 });
 ```
@@ -346,11 +346,11 @@ You can restrict the format of your route parameter by using the `where` method 
 The `where()` method takes a regular expression as parameter which determines how the parameter should be delimited. The "where()" method will accept the serialized parameters of the router's dynamic parameters:
 
 ```php
-$router->get('/user/:id', function () {
+Router::get('/user/:id', function () {
     // ...
 })->where(['id' => '^\d+$']);
 
-$router->get('/user/:id', function () {
+Router::get('/user/:id', function () {
     // ...
 })->where(['id' => '^\d+$']);
 ```
@@ -358,11 +358,11 @@ $router->get('/user/:id', function () {
 Sometimes you may need to register a route that responds to multiple HTTP verbs. You may do so using the match method. Or, you may even register a route that responds to all HTTP verbs using the any method:
 
 ```php
-$router->match(['get', 'post'], '/', function () {
+Router::match(['get', 'post'], '/', function () {
     // ...
 });
 
-$router->any('/', function () {
+Router::any('/', function () {
     // ...
 });
 ```
@@ -372,7 +372,7 @@ $router->any('/', function () {
 If you are defining a route that redirects to another URI, you may use the `redirect()` method. This method provides a convenient shortcut so that you do not have to define a full route
 
 ```php
-$router->redirect('/here', '/there');
+Router::redirect('/here', '/there');
 ```
 
 ## Middlewares:
