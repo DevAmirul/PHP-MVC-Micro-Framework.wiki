@@ -185,7 +185,7 @@ back()->withError();
 ## Routes:
 `routes/web.php`: It is a simple and fast and lightweight route, inspired by Laravel route. You can do almost everything in this route as in Laravel route.
 
-**You can give each route a unique name.**
+Routes accept a URI and a closure or a array, providing a very simple and expressive method of defining routes and behavior without complicated routing configuration files.
 
 ```php
 Router::get('/', [WelcomeController::class, 'index'])->name('welcome');
@@ -198,32 +198,182 @@ Router::get('/welcome', function(){
 })->name('user');
 ```
 
-You can use dynamic route, you just need to use the ":" sign. This type of Route Patterns contain dynamic parts which can vary per request. Where you can get the dynamic value in the route function if you want.
+**You can give each route a unique name.**
 
-**You can do method chaining if needed.**
+Let's discuss the second parameter. The second parameter accepts a closure or an array of key value pairs. The 'key' of the array will be a class and the value will be a method of the class, the method will be invoked by the class.
 
 ```php
-Router::get('/users/:id', function(int $id){
-    return 'User id - ' . $id;
-})->where('^\d+$')->name('user');
+use App\Controllers\WelcomeController;
+
+$router->get('/', [WelcomeController::class, 'index'])->name('home');
 ```
 
-**You can make the dynamic parameter optional if needed.**
+**Use return instead of echo.**
 
 ```php
-Router::get('/users/:id?', function(?int $id = null){
-    return 'User id - ' . $id;
-})->where('^\d+$')->name('user');
+// Right way.
+$router->get('/greeting', function () {
+    return 'Hello World';
+});
+
+// wrong way.
+$router->get('/greeting', function () {
+    echo 'Hello World';
+});
 ```
 
-Using the Route::fallback method, you may define a route that will be executed when no other route matches the incoming request.
+<!-- ### Enable case sensitive routes:
+
+By default router case sensitive mode is enabled.
+The third parameter of route is set to true by default. You can disable case sensitive mode by setting the second parameter to false:
+
 ```php
-Route::fallback(function () {
+$router->get('/', [WelcomeController::class, 'index'], false)->name('home');
+``` -->
+
+### Named Routes:
+
+Named routes allow the convenient generation of URLs or redirects for specific routes. You may specify a name for a route by chaining the name method onto the route definition:
+
+**Route names should always be unique.**
+
+```php
+$router->get('/user/profile', function () {
+    // ...
+})->name('profile');
+```
+
+#### Generating URLs To Named Routes
+
+Once you assign a name to a given route, you can redirect via `toRoute()`:
+
+```php
+return toRoute('profile');
+```
+
+If the named route defines parameters, you may pass the parameters as the second argument to the `toRoute` function. The given parameters will automatically be inserted into the generated URL in their correct positions:
+
+```php
+$router->get('/user/:id/profile', function () {
+    // ...
+})->name('profile');
+
+return toRoute('profile', ['id' => 1]);
+```
+
+If you pass additional parameters in the array, those key / value pairs will automatically be added to the generated URL's query string:
+
+```php
+$router->get('/user/:id/profile', function () {
+    // ...
+})->name('profile');
+
+return toRoute('profile', ['id' => 1, 'photos' => 'yes']);
+```
+
+### Route Parameters:
+
+#### Required Parameters:
+
+Sometimes you will need to capture segments of the URI within your route. For example, you may need to capture a user's ID from the URL. You can get it through `$request->getParam()` method.
+
+```php
+$router->get('/user/:id', function (Request $request) {
+    return 'User ' . $request->getParam('id');
+});
+```
+
+You may define as many route parameters as required by your route:
+
+```php
+$router->get('/posts/:post/comments/:comment', function (Request $request) {
+    //Get all parameters array.
+    return 'User ' . $request->getParam();
+
+    //Get specific parameter.
+    return 'User ' . $request->getParam('post');
+});
+```
+
+Route parameters will always start with Colon ':' and should contain alphanumeric characters.
+
+#### Parameters:
+
+Automatically get 'Request' instances in your route callback or controller.
+
+In callback:
+
+```php
+$router->get('/user/:id', function (Request $request) {
+    return 'User ' . $request->getParam('id');
+});
+```
+In controller:
+
+```php
+$router->get('/user/:id', [UserController::class, 'index']);
+```
+
+```php
+namespace App\Http\Controllers;
+
+use Devamirul\PhpMicro\core\Foundation\Application\Request\Request;
+use Devamirul\PhpMicro\core\Foundation\Controller\BaseController;
+
+class UserController extends BaseController {
+    public function index(Request $request) {
+        return 'User ' . $request->getParam('id');
+    }
+}
+```
+
+#### Optional Parameters:
+
+Occasionally you may need to specify a route parameter that may not always be present in the URI. You may do so by placing a question sign  `?` mark after the parameter:
+
+**It is important to note that optional parameter are always placed at the end of the URLs.**
+**Optional parameters cannot be checked with regular expressions.**
+
+```php
+$router->get('/user/:name?', function () {
     //
 });
 ```
-<em>**See the documentation for my "p-router" package for details:- [p-router](https://github.com/DevAmirul/p-router.git)**</em>
 
+#### Regular Expression Constraints:
+
+You can restrict the format of your route parameter by using the `where` method on a route instance.
+The `where()` method takes a regular expression as parameter which determines how the parameter should be delimited. The "where()" method will accept the serialized parameters of the router's dynamic parameters:
+
+```php
+$router->get('/user/:id', function () {
+    // ...
+})->where(['id' => '^\d+$']);
+
+$router->get('/user/:id', function () {
+    // ...
+})->where(['id' => '^\d+$']);
+```
+
+Sometimes you may need to register a route that responds to multiple HTTP verbs. You may do so using the match method. Or, you may even register a route that responds to all HTTP verbs using the any method:
+
+```php
+$router->match(['get', 'post'], '/', function () {
+    // ...
+});
+
+$router->any('/', function () {
+    // ...
+});
+```
+
+### Redirect Routes:
+
+If you are defining a route that redirects to another URI, you may use the `redirect()` method. This method provides a convenient shortcut so that you do not have to define a full route
+
+```php
+$router->redirect('/here', '/there');
+```
 
 ## Middlewares:
 
@@ -591,11 +741,11 @@ The target columns of data will be fetched and The WHERE clause to filter record
 $user = new User();
 
 $user->select([
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ], [
     // Where condition.
-	"user_id[>]" => 100
+    "user_id[>]" => 100
 ])->getData();
 ```
 #### Table Joining:
@@ -610,11 +760,11 @@ SQL JOIN clause can combine rows between two tables. [Medoo](https://medoo.in) p
 $user = new User();
 
 $user->select([
-	// Here is the table relativity argument that tells the relativity between the table you want to join.
-	"[>]account" => ["author_id" => "user_id"]
+    // Here is the table relativity argument that tells the relativity between the table you want to join.
+    "[>]account" => ["author_id" => "user_id"]
 ], [
-	"post.title",
-	"account.city"
+    "post.title",
+    "account.city"
 ])->getData();
 ```
 
@@ -623,21 +773,21 @@ $user->select([
 $user = new User();
 
 $user->select([
-	"[>]account" => ["user_id"]
+    "[>]account" => ["user_id"]
 ], [
-	"post.content",
+    "post.content",
 
-	"userData" => [
-		"account.user_id",
-		"account.email",
+    "userData" => [
+        "account.user_id",
+        "account.email",
 
-		"meta" => [
-			"account.location",
-			"account.gender"
-		]
-	]
+        "meta" => [
+            "account.location",
+            "account.gender"
+        ]
+    ]
 ], [
-	"LIMIT" => [0, 2]
+    "LIMIT" => [0, 2]
 ])->getJson()->getData();
 ```
 
@@ -649,14 +799,14 @@ Insert one or more records into the table.
 $user = new User();
 
 $user->insert([
-	[
-		"user_name" => "foo",
-		"email" => "foo@bar.com",
-	],
-	[
-		"user_name" => "bar",
-		"email" => "bar@foo.com",
-	]
+    [
+        "user_name" => "foo",
+        "email" => "foo@bar.com",
+    ],
+    [
+        "user_name" => "bar",
+        "email" => "bar@foo.com",
+    ]
 ]);
 // Get last inserted id.
 $user->id();
@@ -668,14 +818,14 @@ $user->id();
 $user = new User();
 
 $user->select([
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ])->getData();
 
 // DB::db()->error and DB::db()->errorInfo will be null value if no error occurred.
 // You can simply check if the value is null or not to know about that.
 if ($user->error()) {
-	echo "Error happened!";
+    echo "Error happened!";
 };
 ```
 <em>**See the [Medoo](https://medoo.in) documentation for details.**</em>
@@ -690,8 +840,8 @@ if ($user->error()) {
 ```php
 // Here the table name "user" is used.
 DB::db()->select("users", [
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ]);
 ```
 
@@ -701,8 +851,8 @@ DB::db()->select("users", [
 $user = new User();
 
 $user->select([
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ]);
 ```
 
@@ -711,8 +861,8 @@ $user->select([
 **In meddo documention**
 ```php
 $user = DB::db()->select("users", [
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ]);
 
 print_r($user);
@@ -723,8 +873,8 @@ print_r($user);
 $user = new User();
 
 $user = $user->select([
-	"user_name",
-	"email"
+    "user_name",
+    "email"
 ])->getData();
 
 print_r($user);
@@ -744,10 +894,10 @@ The query() also supports prepared statements. [Medoo](https://medoo.in) will au
 
 ```php
 DB::db()->query(
-	"SELECT * FROM <account> WHERE <user_name> = :user_name AND <age> = :age", [
-		":user_name" => "John Smite",
-		":age" => 20
-	]
+    "SELECT * FROM <account> WHERE <user_name> = :user_name AND <age> = :age", [
+        ":user_name" => "John Smite",
+        ":age" => 20
+    ]
 )->fetchAll();
 ```
 
@@ -759,9 +909,9 @@ DB::db()->query(
 DB::db()->pdo->beginTransaction();
 
 DB::db()->insert("account", [
-	"user_name" => "foo",
-	"email" => "foo@bar.com",
-	"age" => 25
+    "user_name" => "foo",
+    "email" => "foo@bar.com",
+    "age" => 25
 ]);
 
 /* Commit the changes */
@@ -777,16 +927,16 @@ DB::db()->pdo->rollBack();
 
 ```php
 DB::db()->create("account", [
-	"id" => [
-		"INT",
-		"NOT NULL",
-		"AUTO_INCREMENT",
-		"PRIMARY KEY"
-	],
-	"first_name" => [
-		"VARCHAR(30)",
-		"NOT NULL"
-	]
+    "id" => [
+        "INT",
+        "NOT NULL",
+        "AUTO_INCREMENT",
+        "PRIMARY KEY"
+    ],
+    "first_name" => [
+        "VARCHAR(30)",
+        "NOT NULL"
+    ]
 ]);
 ```
 
@@ -889,13 +1039,13 @@ $validation = $validator->validate(request()->input(), [
 ]);
 
 if ($validation->fails()) {
-	// handling errors
-	$errors = $validation->errors();
+    // handling errors
+    $errors = $validation->errors();
 
     return back()->withError($errors);
 } else {
-	// validation passes
-	echo "Success!";
+    // validation passes
+    echo "Success!";
 }
 ```
 
