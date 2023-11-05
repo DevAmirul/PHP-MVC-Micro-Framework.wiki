@@ -156,7 +156,8 @@ request()->input();
 
 ### Response Helpers:
 
-**The abort function throws an HTTP exception which will be rendered by the exception handler**
+**The 'abort' function will display a 'view' file with an HTTP error code
+For example if you pass 404 to the function it will display a view file of 404 and throw the status code 404.**
 ```php
 return abort(404, 'optional message');
 ```
